@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopping Cart - Your Store</title>
+    
+    <!-- Foxy Cart Required Styles -->
+    {% for css_file_href in config.css_files %}
+        <link href="{{ css_file_href }}" rel="stylesheet" media="all">
+    {% endfor %}
+    
+    <!-- Custom Styles for Layout -->
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .site-header {
+            text-align: center;
+            padding: 30px 0;
+            color: white;
+        }
+        
+        .site-header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .site-header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .cart-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .cart-layout {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            min-height: 600px;
+        }
+        
+        .cart-main {
+            padding: 40px;
+            border-right: 1px solid #e0e0e0;
+        }
+        
+        .cart-sidebar {
+            background: #f8f9fa;
+            padding: 40px 30px;
+        }
+        
+        /* Custom Cart Styles */
+        #fc .fc-cart__header {
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+        
+        #fc .fc-cart__title {
+            color: #2c3e50;
+            font-size: 2rem;
+            font-weight: 700;
+        }
+        
+        #fc .fc-cart__items {
+            margin-bottom: 30px;
+        }
+        
+        #fc .fc-cart__item {
+            display: grid;
+            grid-template-columns: 120px 1fr auto;
+            gap: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            background: #fff;
+            border: 2px solid #f0f0f0;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+        
+        #fc .fc-cart__item:hover {
+            border-color: #667eea;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.1);
+        }
+        
+        #fc .fc-cart__item__image {
+            width: 120px;
+            height: 120px;
+            background: #f0f0f0;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #999;
+            font-size: 12px;
+        }
+        
+        #fc .fc-cart__item__details {
+            flex: 1;
+        }
+        
+        #fc .fc-cart__item__name {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 8px;
+        }
+        
+        #fc .fc-cart__item__options {
+            color: #7f8c8d;
+            font-size: 0.95rem;
+            margin-bottom: 12px;
+        }
+        
+        #fc .fc-cart__item__quantity {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        #fc .fc-cart__item__quantity label {
+            font-weight: 500;
+            color: #555;
+        }
+        
+        #fc .fc-cart__item__quantity input {
+            width: 70px;
+            padding: 8px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            text-align: center;
+            font-size: 1rem;
+            font-weight: 600;
+        }
+        
+        #fc .fc-cart__item__price-section {
+            text-align: right;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        
+        #fc .fc-cart__item__price {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #27ae60;
+        }
+        
+        #fc .fc-cart__item__remove {
+            margin-top: auto;
+            color: #e74c3c;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: opacity 0.3s;
+        }
+        
+        #fc .fc-cart__item__remove:hover {
+            opacity: 0.7;
+        }
+        
+        /* Sidebar Styles */
+        .order-summary {
+            position: sticky;
+            top: 20px;
+        }
+        
+        .order-summary h2 {
+            font-size: 1.5rem;
+            margin-bottom: 25px;
+            color: #2c3e50;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+        
+        .summary-row.total {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #2c3e50;
+            padding-top: 20px;
+            border-top: 2px solid #e0e0e0;
+            margin-top: 20px;
+        }
+        
+        .promo-code-section {
+            margin: 30px 0;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+        }
+        
+        .promo-code-section h3 {
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            color: #555;
+        }
+        
+        .promo-input-group {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .promo-input-group input {
+            flex: 1;
+            padding: 10px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 1rem;
+        }
+        
+        .promo-input-group button {
+            padding: 10px 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .promo-input-group button:hover {
+            background: #5a67d8;
+        }
+        
+        #fc .fc-cart__checkout {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            margin-top: 20px;
+        }
+        
+        #fc .fc-cart__checkout:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+        
+        .trust-badges {
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 1px solid #e0e0e0;
+            text-align: center;
+        }
+        
+        .trust-badges p {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+        }
+        
+        .badge-icons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+        
+        .badge-icons span {
+            display: inline-block;
+            padding: 5px 15px;
+            background: white;
+            border-radius: 5px;
+            border: 1px solid #e0e0e0;
+            font-size: 0.85rem;
+            color: #555;
+        }
+        
+        /* Mobile Responsive */
+        @media (max-width: 968px) {
+            .cart-layout {
+                grid-template-columns: 1fr;
+            }
+            
+            .cart-main {
+                border-right: none;
+                border-bottom: 1px solid #e0e0e0;
+            }
+            
+            #fc .fc-cart__item {
+                grid-template-columns: 80px 1fr;
+            }
+            
+            #fc .fc-cart__item__image {
+                width: 80px;
+                height: 80px;
+            }
+            
+            #fc .fc-cart__item__price-section {
+                grid-column: 1 / -1;
+                margin-top: 15px;
+                padding-top: 15px;
+                border-top: 1px solid #f0f0f0;
+                flex-direction: row;
+                justify-content: space-between;
+                align-items: center;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .site-header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .cart-main, .cart-sidebar {
+                padding: 20px;
+            }
+        }
+    </style>
+    
+    <!-- FC script insertion -->
+    {{ fc_header_content|raw }}
+    <!-- /FC script insertion -->
+</head>
+<body data-fc-context='{"cart_is_fullpage":true}'>
+    <!-- Store Header -->
+    <header class="site-header">
+        <h1>🛍️ Your Store Name</h1>
+        <p>Premium Shopping Experience</p>
+    </header>
+    
+    <!-- Main Cart Container -->
+    <div class="cart-container">
+        <div class="cart-layout">
+            <!-- Cart Items Section -->
+            <div class="cart-main">
+                <div id="fc">
+                    <!-- Foxy Cart Template -->
+                    {% set cart_is_fullpage = true %}
+                    <div class="fc-context--cart-fullpage" data-fc-container="cart">
+                        {% embed 'cart.inc.twig' %}
+                        {% endembed %}
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Order Summary Sidebar -->
+            <div class="cart-sidebar">
+                <div class="order-summary">
+                    <h2>Order Summary</h2>
+                    
+                    <!-- This section would be populated dynamically -->
+                    <div class="summary-details">
+                        <div class="summary-row">
+                            <span>Subtotal:</span>
+                            <span class="fc-cart-subtotal">$0.00</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Shipping:</span>
+                            <span>Calculated at checkout</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Tax:</span>
+                            <span>Calculated at checkout</span>
+                        </div>
+                        <div class="summary-row total">
+                            <span>Total:</span>
+                            <span class="fc-cart-total">$0.00</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Promo Code Section -->
+                    <div class="promo-code-section">
+                        <h3>Have a promo code?</h3>
+                        <div class="promo-input-group">
+                            <input type="text" placeholder="Enter code">
+                            <button type="button">Apply</button>
+                        </div>
+                    </div>
+                    
+                    <!-- The actual checkout button will be moved here via JS or you can position it here -->
+                    
+                    <!-- Trust Badges -->
+                    <div class="trust-badges">
+                        <p>🔒 Secure Checkout</p>
+                        <div class="badge-icons">
+                            <span>Visa</span>
+                            <span>MasterCard</span>
+                            <span>PayPal</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- FC footer script insertion -->
+    {% include template_from_string(fc_footer_content) %}
+    <!-- /FC footer scripts -->
+</body>
+</html>
